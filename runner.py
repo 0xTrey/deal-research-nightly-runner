@@ -58,7 +58,7 @@ DEAL_INDEX_PATH = Path(
 INTERNAL_DOMAIN = "folloze.com"
 PYTHON = sys.executable
 JSON_RESULT_PREFIX = "RUN_RESULT_JSON:"
-DISCORD_TARGET = os.environ.get("DEAL_RESEARCH_DISCORD_TARGET", "channel:1480676983041167541")
+DISCORD_TARGET = os.environ.get("DEAL_RESEARCH_DISCORD_TARGET", "channel:example")
 ALERT_EMAIL = os.environ.get("DEAL_RESEARCH_ALERT_EMAIL", "trey.harnden@folloze.com")
 OPENCLAW_CLI = os.environ.get("OPENCLAW_CLI", "openclaw")
 
