@@ -4,9 +4,11 @@
 from __future__ import annotations
 
 import argparse
+import html
 import json
 import os
 import re
+import shlex
 import subprocess
 import sys
 import time
@@ -273,6 +275,19 @@ def _build_alert_body(
     return "\n".join(lines)
 
 
+def _rerun_command(target: dict[str, str]) -> str:
+    args = [
+        str(Path(__file__).resolve().parent / "bootstrap.sh"),
+        "company",
+        target["company_name"],
+        target["domain"],
+        "--force",
+    ]
+    if target.get("champion_name"):
+        args.append(target["champion_name"])
+    return shlex.join(args)
+
+
 def send_alert(subject: str, body: str, *, logger: JsonlLogger, company_name: str | None = None) -> None:
     logger.log(
         section="alerts",
@@ -324,7 +339,7 @@ def send_alert(subject: str, body: str, *, logger: JsonlLogger, company_name: st
         gmail.send_email(
             to=ALERT_EMAIL,
             subject=subject,
-            body_html=f"<pre>{body}</pre>",
+            body_html=f"<pre>{html.escape(body)}</pre>",
             body_text=body,
         )
         logger.log(
@@ -533,12 +548,7 @@ def _handle_single_target(
     if run_result.get("doc_url"):
         _register_in_deal_index(target["domain"], target["company_name"], run_result["doc_url"])
 
-    rerun_command = (
-        f"{Path(__file__).resolve().parent / 'bootstrap.sh'} company "
-        f"\"{target['company_name']}\" \"{target['domain']}\" --force"
-    )
-    if target.get("champion_name"):
-        rerun_command += f" \"{target['champion_name']}\""
+    rerun_command = _rerun_command(target)
 
     if run_result.get("status") in {"blocked", "error"} or run_result.get("degraded_sections"):
         body = _build_alert_body(
